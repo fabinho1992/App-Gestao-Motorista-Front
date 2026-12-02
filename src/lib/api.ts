@@ -253,12 +253,21 @@ async function request<T>(
     headers,
   })
 
-  if (res.status === 401) {
+    if (res.status === 401) {
     if (typeof window !== 'undefined') {
       localStorage.clear()
       window.location.href = '/login'
     }
     throw new Error('Não autorizado')
+  }
+
+  if (res.status === 402 && typeof window !== 'undefined') {
+    const rota = window.location.pathname
+    // não redireciona se já está na tela de vencimento ou no perfil (onde ele renova)
+    if (rota !== '/assinatura-vencida' && !rota.startsWith('/perfil')) {
+      window.location.href = '/assinatura-vencida'
+      throw new Error('Assinatura vencida')
+    }
   }
 
   const json: ApiResponse<T> = await res.json()

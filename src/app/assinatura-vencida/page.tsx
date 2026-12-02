@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import RenovarAssinatura from '@/components/features/assinatura/RenovarAssinatura'
@@ -119,7 +120,14 @@ export default function AssinaturaVencidaPage() {
         >
           Sair da conta
         </button>
+        <Link
+          href="/perfil"
+          className="block text-center text-xs text-[#6b7280] underline mt-4"
+        >
+          Ver meu perfil
+        </Link>
       </div>
+      
     </div>
   )
 }

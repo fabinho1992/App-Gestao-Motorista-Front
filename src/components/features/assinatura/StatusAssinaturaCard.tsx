@@ -28,16 +28,18 @@ function mensagemStatus(a: AssinaturaStatusDto) {
         cor: 'text-[#534AB7]',
         fundo: 'bg-[#f5f3ff] border-[#ddd6fe]',
       }
-    case 'Ativa':
+     case 'Ativa':
       return {
         titulo: 'Assinatura ativa',
         texto:
           dias > 0
             ? `Faltam ${dias} ${plural} para a próxima cobrança.`
-            : 'Sua próxima cobrança é hoje.',
+            : dias === 0
+              ? 'Sua próxima cobrança é hoje.'
+              : `Sua cobrança venceu há ${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'dia' : 'dias'}.`,
         detalhe: `Próxima cobrança em ${formatarData(a.proximaCobrancaEm)}.`,
-        cor: 'text-green-700',
-        fundo: 'bg-green-50 border-green-200',
+        cor: dias < 0 ? 'text-red-700' : 'text-green-700',
+        fundo: dias < 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200',
       }
     case 'Vencida':
       return {

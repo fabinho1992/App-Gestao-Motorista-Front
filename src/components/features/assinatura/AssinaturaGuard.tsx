@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { getStatusAssinatura, assinaturaBloqueada } from '@/lib/api'
+
+const ROTAS_LIVRES = ['/perfil', '/assinatura-vencida']
 
 export default function AssinaturaGuard({
   children,
@@ -10,20 +12,24 @@ export default function AssinaturaGuard({
   children: React.ReactNode
 }) {
   const router = useRouter()
+  const pathname = usePathname()
   const [verificando, setVerificando] = useState(true)
 
   useEffect(() => {
     let ativo = true
+    const rotaLivre = ROTAS_LIVRES.some((r) => pathname.startsWith(r))
 
     async function verificar() {
-      try {
-        const res = await getStatusAssinatura()
-        if (ativo && res.isSuccess && assinaturaBloqueada(res.data.status)) {
-          router.replace('/assinatura-vencida')
-          return
+      if (!rotaLivre) {
+        try {
+          const res = await getStatusAssinatura()
+          if (ativo && res.isSuccess && assinaturaBloqueada(res.data.status)) {
+            router.replace('/assinatura-vencida')
+            return
+          }
+        } catch {
+          // falha na verificação não deve bloquear o acesso ao app
         }
-      } catch {
-        // falha na verificação não deve bloquear o acesso ao app
       }
       if (ativo) setVerificando(false)
     }
@@ -32,7 +38,7 @@ export default function AssinaturaGuard({
     return () => {
       ativo = false
     }
-  }, [router])
+  }, [router, pathname])
 
   if (verificando) {
     return (
